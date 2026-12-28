@@ -28,3 +28,7 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Application architecture
+- Use TanStack file routes and a shared React context for session-only demo records; this keeps all five screens consistent without persistence or external integrations.
+- Keep financial and stock calculation helpers pure and covered by Vitest to protect demo transaction consistency.
