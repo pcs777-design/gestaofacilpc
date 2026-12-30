@@ -41,3 +41,34 @@ cd <repository-name>
 npm i
 npm run dev
 ```
+
+## Conexão com o Supabase — primeira etapa
+
+O cliente oficial está disponível por `getSupabaseClient`, exportado de
+`src/lib/supabase/index.ts`. Ele é inicializado somente quando chamado no navegador
+e reutilizado nas chamadas seguintes. Ainda não é utilizado pelas cinco telas:
+os dados de demonstração e o visual permanecem inalterados.
+
+Para configurar localmente, copie `.env.example` para `.env.local` e preencha:
+
+```dotenv
+VITE_SUPABASE_URL=<URL do projeto Supabase existente>
+VITE_SUPABASE_ANON_KEY=<chave pública anon do mesmo projeto>
+```
+
+`.env.local` é ignorado pelo Git e serve apenas para desenvolvimento local.
+No Lovable, use a visualização **Code** para criar ou editar `.env` na raiz,
+preenchendo os mesmos nomes com a URL e a chave pública anon do projeto existente.
+O arquivo `.env` deve acompanhar o código e não ser ignorado pelo Git para estar
+disponível na compilação da publicação. O projeto já injeta as variáveis `VITE_*`
+automaticamente; não é necessário alterar `vite.config.ts`.
+
+Essas variáveis são públicas e incluídas no código entregue ao navegador: nunca
+coloque uma chave `service_role`, uma chave `sb_secret_*` ou a senha do banco nelas.
+**Project Settings → Secrets** não é o mecanismo para fornecer valores `VITE_*`
+à compilação do navegador. Reinicie o servidor local após configurar as variáveis;
+no Lovable, salve o `.env` e publique novamente para atualizar o aplicativo publicado.
+
+Sem as duas variáveis, chamar `getSupabaseClient()` retorna um erro explicativo;
+importar o módulo não interrompe as telas atuais. Nesta etapa não há consultas,
+gravações, autenticação, mudanças de tabelas, funções SQL, políticas ou permissões.

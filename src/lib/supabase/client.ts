@@ -1,16 +1,31 @@
-import { createClient } from "@supabase/supabase-js";
+import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 
-const supabaseUrl: string | undefined = import.meta.env["VITE_SUPABASE_URL"];
-const supabaseAnonKey: string | undefined = import.meta.env["VITE_SUPABASE_ANON_KEY"];
-
-if (!supabaseUrl || !supabaseAnonKey) {
-  throw new Error(
-    "Configure VITE_SUPABASE_URL e VITE_SUPABASE_ANON_KEY para conectar ao Supabase.",
-  );
-}
+let browserClient: SupabaseClient | undefined;
 
 /**
- * Cliente público do Supabase para uso no navegador.
- * Não utilize service_role neste módulo: essa chave nunca deve chegar ao frontend.
+ * Inicialização sob demanda, para não afetar as telas nem executar durante SSR.
+ * Chame em um evento ou efeito no navegador, nunca em um loader do servidor.
+ * Utilize somente a chave pública anon; nenhuma chave administrativa é permitida.
  */
-export const supabase = createClient(supabaseUrl, supabaseAnonKey);
+export function getSupabaseClient(): SupabaseClient {
+  if (typeof window === "undefined") {
+    throw new Error("O cliente público do Supabase deve ser usado no navegador.");
+  }
+
+  if (browserClient) return browserClient;
+
+  const supabaseUrl = (import.meta.env["VITE_SUPABASE_URL"] as string | undefined)?.trim();
+  const supabaseAnonKey = (import.meta.env["VITE_SUPABASE_ANON_KEY"] as string | undefined)?.trim();
+
+  if (!supabaseUrl || !supabaseAnonKey) {
+    throw new Error(
+      "Configure VITE_SUPABASE_URL e VITE_SUPABASE_ANON_KEY para conectar ao Supabase.",
+    );
+  }
+
+  browserClient = createClient(supabaseUrl, supabaseAnonKey, {
+    // Autenticação será implementada em uma etapa posterior.
+    auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
+  });
+  return browserClient;
+}

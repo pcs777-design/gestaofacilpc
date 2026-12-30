@@ -32,3 +32,4 @@ use the editor.
 ## Application architecture
 - Use TanStack file routes and a shared React context for session-only demo records; this keeps all five screens consistent without persistence or external integrations.
 - Keep financial and stock calculation helpers pure and covered by Vitest to protect demo transaction consistency.
+- Keep the external Supabase browser connection in `src/lib/supabase`, initialized lazily with public VITE configuration and no administrative credentials; this preserves SSR isolation and leaves demo screens unchanged until their integration is authorized.
